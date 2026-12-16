@@ -190,7 +190,7 @@
 </nav>
 <header>
 <h1>Firefox 89+ &ndash; Styling the New Proton UI</h1>
-<p>Updated December 10, 2022; Originally posted by jscher2000 on May 30, 2021.</p>
+<p>Updated December 15, 2026; Originally posted by jscher2000 on May 30, 2021.</p>
 </header>
 
 <article>
@@ -355,8 +355,8 @@ menupopup:not(.in-menulist) > menu {
 			</select></p></td>
 			<td><p>Show inactive tab boundaries: <br>
 			<select id="backtabs" name="backtabs" size="4">
-				<option value="none" selected>Only on hover (default style)</option>
-				<option value="bar">Using a vertical bar</option>
+				<option value="none">Only on hover (default style)</option>
+				<option value="bar" selected>Using a vertical bar</option>
 				<option value="shadow">Using a hover-like shadow</option>
 				<option value="outline">Using a tab outline</option>
 			</select></p><p>Container/Active Tab color line: <br>
@@ -421,7 +421,7 @@ function init(){
 	document.getElementById('bradius').selectedIndex = 2;
 	document.getElementById('floatflush').selectedIndex = 1;
 	document.getElementById('tabheight').selectedIndex = 0;
-	document.getElementById('backtabs').selectedIndex = 0;
+	document.getElementById('backtabs').selectedIndex = 1;
 	document.getElementById('contextline').selectedIndex = 0;
 	document.getElementById('soundbtn').selectedIndex = 0;
 	document.getElementById('fontsize').selectedIndex = 0;
@@ -516,6 +516,11 @@ function buildCSS(evt){
 					cssTemp += `
     border-radius: var(--user-tab-rounding) var(--user-tab-rounding) 0px 0px !important; /* Connected */
     margin-block: 1px 0 !important; /* Connected */
+}
+.tab-background { /* 12/15/2026 */
+  @media -moz-pref("browser.nova.enabled") {
+    border-bottom-width: 0px !important; /* Connected */
+  }
 }
 #scrollbutton-up, #scrollbutton-down { /* 6/10/2021 */
     border-top-width: 1px !important;
@@ -665,13 +670,13 @@ function buildCSS(evt){
 			case 'contextline':
 				if (ctrls[i].value != 'none'){ // move context line to bottom
 					cssTemp += `
-/* Move container color bar to bottom of tab - updated 1/16/2022 */
+/* Move container color bar to bottom of tab - updated 1/16/2022; 12/15/2026 shortened selected=true to selected */
 
 .tab-background {
     --context-line-margin-adjust: 3px; /* 1/16/2022 */
     --context-line-active-adjust: 1px; /* 1/16/2022 */
 }
-.tabbrowser-tab[usercontextid]:is([selected=true], [visuallyselected="true"], [multiselected]) .tab-background {
+.tabbrowser-tab[usercontextid]:is([selected], [visuallyselected="true"], [multiselected]) .tab-background {
     border-top: 1px solid transparent; /* 1/16/2022 Default border for consistency */
 }
 `;
@@ -681,7 +686,7 @@ function buildCSS(evt){
 .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background > .tab-context-line {
     margin-top: calc(var(--tab-min-height) - var(--context-line-margin-adjust)) !important;
 }
-.tabbrowser-tab[usercontextid]:is([selected=true], [visuallyselected="true"], [multiselected])  > .tab-stack > .tab-background > .tab-context-line {
+.tabbrowser-tab[usercontextid]:is([selected], [visuallyselected="true"], [multiselected])  > .tab-stack > .tab-background > .tab-context-line {
     margin-top: calc(var(--tab-min-height) - var(--context-line-margin-adjust) - var(--context-line-active-adjust)) !important;
 }
 `;
@@ -692,7 +697,7 @@ function buildCSS(evt){
 .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background > .tab-context-line {
     margin-top: calc(var(--tab-min-height) - var(--context-line-margin-adjust) - 2px) !important;
 }
-.tabbrowser-tab[usercontextid]:is([selected=true], [visuallyselected="true"], [multiselected])  > .tab-stack > .tab-background > .tab-context-line {
+.tabbrowser-tab[usercontextid]:is([selected], [visuallyselected="true"], [multiselected])  > .tab-stack > .tab-background > .tab-context-line {
     margin-top: calc(var(--tab-min-height) - var(--context-line-margin-adjust) - var(--context-line-active-adjust) - 2px) !important;
 }
 
@@ -762,22 +767,26 @@ function buildCSS(evt){
 				if (ctrls[i].value == 'bar'){
 					squarebg = true;
 					cssTemp += `
-/* Inactive tabs: Separator line style */
+/* Inactive tabs: Separator line style - updated 12/15/2026 shortened selected=true to selected */
 
-.tabbrowser-tab:not([selected=true]):not([multiselected=true]):not([beforeselected-visible="true"]) .tab-background {
+.tabbrowser-tab:not([selected]):not([multiselected=true]):not([beforeselected-visible="true"]) .tab-background {
     border-right: 1px solid var(--lwt-background-tab-separator-color, rgba(0, 0, 0, .20)) !important;
 }
 /* For dark backgrounds */
-[brighttext="true"] .tabbrowser-tab:not([selected=true]):not([multiselected=true]):not([beforeselected-visible="true"]) .tab-background {
+[brighttext="true"] .tabbrowser-tab:not([selected]):not([multiselected=true]):not([beforeselected-visible="true"]) .tab-background {
     border-right: 1px solid var(--lwt-background-tab-separator-color, var(--lwt-selected-tab-background-color, rgba(255, 255, 255, .20))) !important;
 }
-.tabbrowser-tab:not([selected=true]):not([multiselected=true]) .tab-background {
+.tabbrowser-tab:not([selected]):not([multiselected=true]) .tab-background {
     border-radius: 0 !important;
 }
 /* Remove padding between tabs */
 .tabbrowser-tab {
     padding-left: 0 !important;
     padding-right: 0 !important;
+}
+/* For Fx121+ fixing issue #12; for Fx115esr, toggle layout.css.has-selector.enabled to true in about:config */
+.tabbrowser-tab:not([selected]):not([multiselected=true]):has(+ .tabbrowser-tab[selected]) .tab-background {
+    border-right: none !important;
 }
 `;
 					if (blueline){
@@ -797,7 +806,7 @@ function buildCSS(evt){
     --context-line-margin-adjust: 4px; /* 1/16/2022 */
     --context-line-active-adjust: 0px; /* 1/16/2022 */
 }
-.tabbrowser-tab:not([selected=true]):not([multiselected=true]) .tab-background {
+.tabbrowser-tab:not([selected]):not([multiselected=true]) .tab-background {
     border: 1px solid rgba(0, 0, 0, .20) !important;
     /* To pick up a theme background tab separator color, un-comment the following line: */
     /* border: 1px solid var(--lwt-background-tab-separator-color, rgba(0, 0, 0, .20)) !important; */`;
@@ -806,7 +815,7 @@ function buildCSS(evt){
 					cssTemp += `
 }
     /* For dark backgrounds */
-[brighttext="true"] .tabbrowser-tab:not([selected=true]):not([multiselected=true]) .tab-background {
+[brighttext="true"] .tabbrowser-tab:not([selected]):not([multiselected=true]) .tab-background {
     border: 1px solid var(--lwt-selected-tab-background-color, rgba(255, 255, 255, .20)) !important;
     /* To pick up a theme background tab separator color, un-comment the following line: */
     /* border: 1px solid var(--lwt-background-tab-separator-color, var(--lwt-selected-tab-background-color, rgba(255, 255, 255, .20))) !important; */`;
@@ -823,7 +832,7 @@ function buildCSS(evt){
 					cssTemp += `
 /* Inactive tabs: Shadow style */
 
-.tabbrowser-tab:not([selected=true]):not([multiselected=true]) .tab-background {
+.tabbrowser-tab:not([selected]):not([multiselected=true]) .tab-background {
     background-color: color-mix(in srgb, currentColor 8%, transparent);
 }
 `;
